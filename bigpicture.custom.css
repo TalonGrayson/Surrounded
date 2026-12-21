@@ -94,3 +94,44 @@ div:has(> * > * > * > [role="tablist"] [role="tab"][id$="WhatsNew"]) {
   height: calc(12px + 258px + var(--reflect-gap) + var(--reflect-fade)
                + var(--row-room-top, 0px) + var(--row-room-bottom, 0px)) !important;
 }
+
+/* ===== Screen furniture ===== */
+
+/* "Recent Games" label above the row (Steam fades it in while you move around the row).
+   Hidden, but its space is kept so the row doesn't move. */
+.y9ShD0nWsSA- {
+  visibility: hidden !important;
+}
+
+/* Top bar (search, notifications, clock, avatar): hidden (--topbar-idle-opacity: 0) until
+   it has focus. Press up on the D-pad to reach it as usual; it fades in while focused. */
+:root {
+  --topbar-idle-opacity: 0;
+}
+.fWRX0yh9hj0-:not(._7b1wTTNhYNc-) {
+  transition: opacity 0.2s ease;
+}
+.fWRX0yh9hj0-:not(._7b1wTTNhYNc-):not(.gpfocuswithin):not(:focus-within) {
+  opacity: calc(var(--gamepadui-header-opacity, 1) * var(--topbar-idle-opacity, 0)) !important;
+}
+
+/* Side panels at full screen height. Steam leaves room above and below them for the top bar
+   and footer, which this theme hides, so they stretch from the top of the screen to the bottom.
+   (VR and on-screen-keyboard layouts are left as Steam has them.) */
+
+/* Main menu (left): Home, Library, Store... */
+.MpPJsmTR8Mc-:not(.nJb6Jf1jg10-),
+.cTzdmBsj0u8-:not(.sqoqMrIC9GY-) {
+  height: 100% !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* Quick Access (right): notifications, friends, quick settings... */
+.vAH3wKorak0-:not(.-eJ3d4HHysw-) {
+  top: 0 !important;
+  bottom: 0 !important;
+}
+.zubxFHIEp78-:not(.-eJ3d4HHysw-) {
+  height: 100% !important;
+}

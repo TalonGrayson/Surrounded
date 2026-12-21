@@ -1,5 +1,9 @@
 # Surrounded
 
+[![Surrounded demo reel: scrolling through the curved Recent Games row](media/demo_reel.gif)](media/demo_reel.mp4)
+
+*[Watch the demo reel in full quality (MP4)](media/demo_reel.mp4)*
+
 A Millennium theme for **Steam Big Picture Mode** that turns the Recent Games row on
 the home screen into a curved drum that wraps around you.
 

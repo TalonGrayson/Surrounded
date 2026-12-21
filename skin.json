@@ -12,7 +12,8 @@
   "Patches": [
     {
       "MatchRegexString": "^Steam Big Picture Mode$",
-      "TargetCss": "bigpicture.custom.css"
+      "TargetCss": "bigpicture.custom.css",
+      "TargetJs": "menus.js"
     }
   ],
   "Conditions": {
