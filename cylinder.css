@@ -1,0 +1,103 @@
+/* Surrounded: cylinder curve (Millennium theme) */
+
+/* The row bends like the inside of a drum, based on where each tile is on screen
+   (not on focus): tiles turn, grow and blur toward the screen edges, and slide
+   inward so the gaps between them stay tight.
+   How: each tile's position across the screen is tracked as --cyl-p (0 = its centre
+   at the right edge, 1 = at the left edge) with a scroll-driven animation, and the
+   transform is worked out from that. */
+.Panel:has(> .ReactVirtualized__Grid > [aria-label="Recent Games"]) {
+  --cyl-arc: 0.8;             /* turn at the screen edges, in radians (0.8 = 46deg) */
+  --cyl-edge-scale: 1.25;     /* size at the screen edges (1 = no growth) */
+  --cyl-perspective: 1400;     /* in px; lower = stronger 3D foreshortening on turned tiles */
+  --cyl-blur: 4.5px;          /* blur at the screen edges */
+  --cyl-sharp: 0.45;          /* middle share of the screen kept sharp (0..1) */
+
+  /* Room so grown tiles aren't clipped (tiles scale around their middle, 155px down;
+     the reflection ends 212px below it; 1.12 allows for the foreshortening) */
+  --row-room-top: calc(155px * (var(--cyl-edge-scale) * 1.12 - 1));
+  --row-room-bottom: calc(212px * (var(--cyl-edge-scale) * 1.12 - 1));
+}
+
+@property --cyl-p {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0.5;
+}
+@keyframes cyl-track {
+  from { --cyl-p: 0; }
+  to   { --cyl-p: 1; }
+}
+
+[aria-label="Recent Games"] > [role="listitem"] {
+  --cyl-w: 184px;             /* tile slot width (the wide first tile is set below) */
+
+  animation: cyl-track linear both;
+  /* "0px": measure against the full screen width (Steam sets ~38px scroll-padding on the
+     row, which the timeline would otherwise shave off each side) */
+  animation-timeline: view(inline 0px);
+  /* Track the tile's centre: 0 at the right edge of the screen, 1 at the left edge */
+  animation-range: cover calc(var(--cyl-w) / 2) cover calc(100% - var(--cyl-w) / 2);
+
+  --cyl-t: calc((0.5 - var(--cyl-p)) * 2);       /* -1 left edge .. 0 middle .. 1 right edge */
+  --cyl-a: calc(var(--cyl-t) * var(--cyl-arc));  /* turn, radians */
+  --cyl-r: calc(50vw / var(--cyl-arc));          /* drum radius */
+  --cyl-c: calc((var(--cyl-edge-scale) - 1) / (var(--cyl-arc) * var(--cyl-arc)));
+  /* Size grows with the square of the turn */
+  --cyl-s: calc(1 + var(--cyl-c) * var(--cyl-a) * var(--cyl-a));
+  /* Packed position: running total of each slice's on-screen width (cos(a) * size),
+     so neighbours stay the same distance apart however far they've turned */
+  --cyl-x: calc(sin(var(--cyl-a))
+                + var(--cyl-c) * (var(--cyl-a) * var(--cyl-a) * sin(var(--cyl-a))
+                                  + 2 * var(--cyl-a) * cos(var(--cyl-a))
+                                  - 2 * sin(var(--cyl-a))));
+
+  transform:
+    translateX(calc(var(--cyl-r) * (var(--cyl-x) - var(--cyl-a))))
+    scale(var(--cyl-s))
+    perspective(calc(var(--cyl-perspective) * 1px))
+    rotateY(calc(var(--cyl-a) * -1rad));
+  filter: blur(calc(max(0, max(var(--cyl-t), -1 * var(--cyl-t)) - var(--cyl-sharp))
+                    / (1 - var(--cyl-sharp)) * var(--cyl-blur)));
+}
+/* The wide first tile is tracked in two places:
+   - its card centre (276px in) sets its turn, size and blur, so it sits flat when centred;
+   - its right edge (558px in, the side next to its neighbour) sets its position, so that
+     edge lands exactly where the packed neighbour expects it.
+   Its slot is 564px; the card is 552px. */
+@property --cyl-pe {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0.5;
+}
+@keyframes cyl-track-edge {
+  from { --cyl-pe: 0; }
+  to   { --cyl-pe: 1; }
+}
+[aria-label="Recent Games"] > [role="listitem"][aria-posinset="1"] {
+  animation: cyl-track linear both, cyl-track-edge linear both;
+  animation-timeline: view(inline 0px), view(inline 0px);
+  animation-range: cover 276px cover calc(100% - 288px),
+                   cover 558px cover calc(100% - 6px);
+
+  --cyl-ae: calc((0.5 - var(--cyl-pe)) * 2 * var(--cyl-arc));  /* right edge's turn */
+  --cyl-xe: calc(sin(var(--cyl-ae))
+                 + var(--cyl-c) * (var(--cyl-ae) * var(--cyl-ae) * sin(var(--cyl-ae))
+                                   + 2 * var(--cyl-ae) * cos(var(--cyl-ae))
+                                   - 2 * sin(var(--cyl-ae))));
+  /* On-screen distance from the tile's middle to its tracked right edge, 276px in layout:
+     shortened by the turn (cos), grown by the size, and by perspective (the edge sits
+     nearer or further away once turned) */
+  --cyl-half: calc(276px * cos(var(--cyl-a)) * var(--cyl-s)
+                   * var(--cyl-perspective) / (var(--cyl-perspective) - 276 * sin(var(--cyl-a))));
+  transform:
+    /* where the packed right edge should be, minus that half width, minus where the
+       tile's middle already is (taken from the edge tracker, which stays accurate even
+       when the middle has gone off the left of the screen) */
+    translateX(calc(var(--cyl-r) * var(--cyl-xe)
+                    - var(--cyl-half)
+                    - (var(--cyl-r) * var(--cyl-ae) - 276px)))
+    scale(var(--cyl-s))
+    perspective(calc(var(--cyl-perspective) * 1px))
+    rotateY(calc(var(--cyl-a) * -1rad));
+}

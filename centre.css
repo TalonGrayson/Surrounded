@@ -1,0 +1,7 @@
+/* Surrounded: centre the selected game (Millennium theme) */
+
+/* Half a screen of padding at each end of the Recent Games row, so the first and last
+   games can scroll to the middle. centre.js does the smooth scroll to the middle. */
+.ReactVirtualized__Grid:has(> [aria-label="Recent Games"]) {
+  padding-inline: 50vw;
+}

@@ -1,0 +1,96 @@
+/* Surrounded: base layout, rounded corners, reflections, hidden captions (Millennium theme) */
+
+/* Tab bar (What's New / Friends / Recommended): top margin */
+div:has(> * > * > * > [role="tablist"] [role="tab"][id$="WhatsNew"]) {
+  margin-top: 40px;
+}
+
+/* Recent Games row: push it down so the tiles end --tiles-bottom-gap above the screen bottom.
+   Fixed space above the row: 54px page padding + 28px heading + 12px grid offset = 94px.
+   Tile height: 258px. So margin = 100vh - 94px - 258px - gap. */
+.Panel:has(> .ReactVirtualized__Grid > [aria-label="Recent Games"]) {
+  --tiles-bottom-gap: 150px;
+
+  /* Reflection settings (here so the row's grid can size itself from them too) */
+  --reflect-gap: 4px;       /* gap under the image */
+  --reflect-opacity: 0.7;   /* starting opacity */
+  --reflect-fade: 105px;    /* length of the fade-out */
+  --reflect-blur: 6px;     /* blur on the reflection, even in the middle of the screen */
+
+  /* Extra unclipped room above/below the tiles: the cylinder sets --row-room-top and
+     --row-room-bottom. No defaults here (they fall back to 0px where used), because
+     the theme's optional files can load before this one and would be overridden. */
+
+  margin-top: calc(100vh - 352px - var(--tiles-bottom-gap) - var(--row-room-top, 0px));
+}
+
+/* Recent Games cards: corner radius (18px, 24px on the big first card) */
+[aria-label="Recent Games"] {
+  --card-radius: 18px;
+  margin-top: var(--row-room-top, 0px);  /* tiles sit below the extra top room */
+}
+[aria-label="Recent Games"] [role="listitem"][aria-posinset="1"] {
+  --card-radius: 24px;
+}
+
+[aria-label="Recent Games"] [role="listitem"] [role="link"],
+[aria-label="Recent Games"] [role="listitem"] [role="link"] > div,
+[aria-label="Recent Games"] [role="listitem"] [role="link"] img,
+[aria-label="Recent Games"] [role="listitem"] :has([role="link"]),
+[aria-label="Recent Games"] [role="listitem"] [role="link"]::before,
+[aria-label="Recent Games"] [role="listitem"] [role="link"]::after {
+  border-radius: var(--card-radius);
+}
+
+/* No scale/lift animation on hover or focus: cards stay put */
+[aria-label="Recent Games"] [role="listitem"] :has([role="link"]),
+[aria-label="Recent Games"] [role="listitem"] [role="link"],
+[aria-label="Recent Games"] [role="listitem"] [role="link"] > div:has(> img),
+[aria-label="Recent Games"] [role="listitem"] [role="link"] img {
+  transform: none !important;
+  scale: none !important;
+  translate: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+/* Reflection of the image: starts at the bottom of the tile, fades out.
+   It's put on the picture itself, not the tile's link, so Steam's focus highlight
+   (an outline and glow on the link) and the corner badge aren't mirrored. */
+[aria-label="Recent Games"] [role="listitem"] [role="link"] > div:has(> img) {
+  -webkit-box-reflect: below var(--reflect-gap)
+    linear-gradient(to top, rgba(255, 255, 255, var(--reflect-opacity)), transparent var(--reflect-fade));
+}
+
+/* Blur over the reflection area only (the tile itself stays sharp). Any blur a tile
+   gets toward the screen edges is added on top of this. */
+[aria-label="Recent Games"] [role="listitem"] :has(> div[style*="height: 258px"]) {
+  position: relative;
+}
+[aria-label="Recent Games"] [role="listitem"] :has(> div[style*="height: 258px"])::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(258px + var(--reflect-gap));
+  height: var(--reflect-fade);
+  backdrop-filter: blur(var(--reflect-blur));
+  /* Round the top corners like the tile's bottom corners (the reflection's top is a
+     mirror of them), so the blur can't smear into the cut-away corners */
+  border-radius: var(--card-radius) var(--card-radius) 0 0;
+  pointer-events: none;
+}
+
+/* Hide the caption (game name / playtime) under each tile; its space is kept */
+[aria-label="Recent Games"] [role="listitem"] :has(> div[style*="height: 258px"]) > div:not([style*="height: 258px"]) {
+  visibility: hidden;
+}
+
+#Footer { display: none }
+
+/* Room below the cards so the reflection isn't clipped:
+   12px top offset + 258px tile + reflection gap + fade */
+.ReactVirtualized__Grid:has(> [aria-label="Recent Games"]) {
+  height: calc(12px + 258px + var(--reflect-gap) + var(--reflect-fade)
+               + var(--row-room-top, 0px) + var(--row-room-bottom, 0px)) !important;
+}

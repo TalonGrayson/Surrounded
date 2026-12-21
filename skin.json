@@ -1,0 +1,56 @@
+{
+  "name": "Surrounded",
+  "description": "Big Picture's Recent Games row as a curved drum: tiles turn, grow and blur toward the edges, with blurred reflections, hidden captions, and the selected game gliding to the centre.",
+  "author": "Talon",
+  "version": "1.0.0",
+  "github": {
+    "owner": "TalonGrayson",
+    "repo_name": "Surrounded"
+  },
+  "header_image": "https://raw.githubusercontent.com/TalonGrayson/Surrounded/main/media/header.png",
+  "splash_image": "https://raw.githubusercontent.com/TalonGrayson/Surrounded/main/media/splash.png",
+  "Patches": [
+    {
+      "MatchRegexString": "^Steam Big Picture Mode$",
+      "TargetCss": "bigpicture.custom.css"
+    }
+  ],
+  "Conditions": {
+    "Cylinder curve": {
+      "description": "Bend the Recent Games row like the inside of a drum.",
+      "default": "Yes",
+      "values": {
+        "Yes": {
+          "TargetCss": {
+            "affects": [
+              "^Steam Big Picture Mode$"
+            ],
+            "src": "cylinder.css"
+          }
+        },
+        "No": {}
+      }
+    },
+    "Centre selected game": {
+      "description": "Smoothly scroll the row so the selected game sits in the middle of the screen.",
+      "default": "Yes",
+      "values": {
+        "Yes": {
+          "TargetCss": {
+            "affects": [
+              "^Steam Big Picture Mode$"
+            ],
+            "src": "centre.css"
+          },
+          "TargetJs": {
+            "affects": [
+              "^Steam Big Picture Mode$"
+            ],
+            "src": "centre.js"
+          }
+        },
+        "No": {}
+      }
+    }
+  }
+}
